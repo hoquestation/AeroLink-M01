@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A.E.R.O.L.I.N.K. M01 — Next-Gen Touchless Desktop Suite</title>
+  <style>
+    :root {
+      --bg-0: #01050c;
+      --bg-1: #031020;
+      --glass: rgba(6, 22, 42, 0.56);
+      --glass-strong: rgba(4, 16, 32, 0.84);
+      --border: rgba(0, 212, 255, 0.24);
+      --border-hi: rgba(0, 212, 255, 0.62);
+      --cyan: #00e5ff;
+      --cyan-mid: #00a8c6;
+      --cyan-glow: rgba(0, 229, 255, 0.28);
+      --gold: #f5b942;
+      --gold-glow: rgba(245, 185, 66, 0.26);
+      --text: #eef8ff;
+      --muted: #86aec9;
+      --ok: #38e59d;
+      --radius: 20px;
+      --radius-sm: 13px;
+      --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+      --mono: "Cascadia Code", "Consolas", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(0, 168, 198, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(245, 185, 66, 0.10), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(0, 229, 255, 0.12), transparent 45%),
+        linear-gradient(165deg, var(--bg-0) 0%, var(--bg-1) 55%, #01060f 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.55;
+    }
+
+    /* Animated particle canvas + subtle HUD grid */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .hud-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0, 229, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.035) 1px, transparent 1px);
+      background-size: 52px 52px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 92%);
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: min(1180px, 92%);
+      margin: 0 auto;
+    }
+
+    /* Floating Glass Nav */
+    nav {
+      position: sticky;
+      top: 14px;
+      z-index: 60;
+      width: min(1180px, 92%);
+      margin: 14px auto 0;
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 999px;
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-emblem {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--cyan);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 18px var(--cyan-glow);
+      position: relative;
+    }
+    .brand-emblem::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 14px var(--cyan);
+    }
+    .brand-title strong {
+      display: block;
+      font-size: 0.96rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .brand-title span {
+      display: block;
+      font-size: 0.64rem;
+      letter-spacing: 0.18em;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--cyan); }
+    .nav-btn {
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--cyan), var(--cyan-mid));
+      color: #01101a !important;
+      font-weight: 700 !important;
+      box-shadow: 0 0 20px var(--cyan-glow);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 66px 0 44px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .owner-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 229, 255, 0.08);
+      border: 1px solid var(--border-hi);
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 18px;
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.12);
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 5.2vw, 4.15rem);
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      margin-bottom: 18px;
+    }
+    .grad {
+      background: linear-gradient(92deg, var(--cyan) 0%, #99f5ff 45%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 560px;
+      margin-bottom: 28px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 24px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.93rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), var(--cyan-mid));
+      color: #01101a;
+      box-shadow: 0 10px 30px var(--cyan-glow);
+    }
+    .btn-gold {
+      background: rgba(245, 185, 66, 0.13);
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 10px 26px var(--gold-glow);
+    }
+    .btn-glass {
+      background: var(--glass);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .hero-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .hero-specs strong { color: var(--text); }
+
+    /* Holographic Core Card */
+    .core-card {
+      position: relative;
+      padding: 30px;
+      border-radius: 28px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+    .core-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 229, 255, 0.08), transparent 35%);
+      pointer-events: none;
+    }
+
+    .orb-wrap {
+      position: relative;
+      width: 248px;
+      height: 248px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid transparent;
+    }
+    .ring.r1 {
+      width: 240px; height: 240px;
+      border-color: rgba(0, 229, 255, 0.18);
+    }
+    .ring.r2 {
+      width: 210px; height: 210px;
+      border-top-color: var(--cyan);
+      border-bottom-color: var(--cyan);
+      animation: spin 5.5s linear infinite;
+      box-shadow: 0 0 24px var(--cyan-glow);
+    }
+    .ring.r3 {
+      width: 178px; height: 178px;
+      border-left-color: var(--gold);
+      border-right-color: var(--gold);
+      animation: spinRev 8.5s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes spinRev { to { transform: rotate(-360deg); } }
+
+    .orb-core {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #a6f8ff, var(--cyan-mid) 58%, #033d54 100%);
+      color: #01101a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.35rem;
+      letter-spacing: 0.08em;
+      box-shadow: 0 0 46px var(--cyan-glow);
+      transition: transform 0.25s;
+      user-select: none;
+    }
+    .orb-wrap:hover .orb-core { transform: scale(1.06); }
+    .orb-core small {
+      font-size: 0.62rem;
+      letter-spacing: 0.16em;
+      opacity: 0.85;
+    }
+
+    .hud-stats {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .stat-pill {
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(1, 10, 22, 0.72);
+      border: 1px solid rgba(0, 229, 255, 0.18);
+      text-align: center;
+    }
+    .stat-pill span {
+      display: block;
+      font-size: 0.66rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .stat-pill strong {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      color: var(--cyan);
+    }
+
+    /* Countdown Bar */
+    .countdown {
+      margin: 12px 0 60px;
+      padding: 20px 26px;
+      border-radius: var(--radius);
+      background: linear-gradient(95deg, rgba(0, 168, 198, 0.12), rgba(245, 185, 66, 0.09));
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .cd-label strong {
+      display: block;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-size: 0.96rem;
+    }
+    .cd-label span { color: var(--muted); font-size: 0.86rem; }
+    .cd-grid { display: flex; gap: 12px; }
+    .cd-box {
+      min-width: 68px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(1, 10, 22, 0.84);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .cd-box strong {
+      display: block;
+      font-family: var(--mono);
+      font-size: 1.38rem;
+      color: var(--cyan);
+    }
+    .cd-box span {
+      font-size: 0.64rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* Sections */
+    section { padding: 44px 0; }
+    .sec-head { margin-bottom: 24px; }
+    .kicker {
+      font-size: 0.74rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+    .sec-head h2 { font-size: clamp(1.65rem, 3vw, 2.25rem); margin-top: 4px; }
+    .sec-head p { color: var(--muted); max-width: 660px; margin-top: 6px; }
+
+    /* Engine Tabs */
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: rgba(0, 229, 255, 0.15);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 18px var(--cyan-glow);
+    }
+    .tab-panel {
+      display: none;
+      padding: 28px;
+      border-radius: var(--radius);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .tab-panel.active { display: grid; }
+    .feat-list { list-style: none; margin-top: 14px; display: grid; gap: 9px; }
+    .feat-list li {
+      color: var(--muted);
+      font-size: 0.94rem;
+      padding-left: 20px;
+      position: relative;
+    }
+    .feat-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+    .spec-panel {
+      background: rgba(1, 10, 22, 0.76);
+      border: 1px solid rgba(0, 229, 255, 0.18);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      display: grid;
+      gap: 9px;
+    }
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding-bottom: 6px;
+    }
+    .spec-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .spec-row span { color: var(--muted); }
+
+    /* Downloads */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .card {
+      padding: 28px;
+      border-radius: var(--radius);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .card.gold {
+      border-color: var(--gold);
+      background: linear-gradient(155deg, rgba(245, 185, 66, 0.09), rgba(6, 22, 42, 0.75));
+    }
+    .card-tag {
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+    .card.gold .card-tag { color: var(--gold); }
+    .card h3 { font-size: 1.38rem; margin: 6px 0; }
+    .card p { color: var(--muted); font-size: 0.93rem; }
+
+    /* VPL-Style Prototypes Grid */
+    .proto-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .proto-card {
+      padding: 22px;
+      border-radius: var(--radius-sm);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .proto-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--cyan);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+    }
+    .proto-card.create-card {
+      border: 1px dashed var(--gold);
+      background: linear-gradient(155deg, rgba(245, 185, 66, 0.08), rgba(6, 22, 42, 0.65));
+    }
+    .proto-file {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--gold);
+    }
+    .proto-card h4 { font-size: 1.08rem; margin: 4px 0; }
+    .proto-card p { font-size: 0.87rem; color: var(--muted); }
+    .proto-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .status-chip {
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(245, 185, 66, 0.12);
+      border: 1px solid rgba(245, 185, 66, 0.45);
+      color: var(--gold);
+    }
+    .status-chip.live {
+      background: rgba(56, 229, 157, 0.12);
+      border-color: rgba(56, 229, 157, 0.45);
+      color: var(--ok);
+    }
+
+    /* Futuristic Coming Soon Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(1, 6, 14, 0.76);
+      backdrop-filter: blur(10px);
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-box {
+      width: min(440px, 100%);
+      padding: 28px;
+      border-radius: 22px;
+      background: rgba(5, 20, 38, 0.94);
+      border: 1px solid var(--border-hi);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 40px var(--cyan-glow);
+      text-align: center;
+    }
+    .modal-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(245, 185, 66, 0.14);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .modal-box h3 { font-size: 1.4rem; margin-bottom: 8px; }
+    .modal-box p { color: var(--muted); font-size: 0.94rem; margin-bottom: 22px; }
+
+    /* Footer */
+    footer {
+      margin-top: 64px;
+      border-top: 1px solid var(--border);
+      padding: 36px 0 44px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .owner-footer {
+      font-size: 1.02rem;
+      color: var(--text);
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+    .owner-footer strong { color: var(--cyan); }
+    .owner-footer .gold { color: var(--gold); }
+
+    @media (max-width: 920px) {
+      .hero, .tab-panel.active, .grid-2, .proto-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+  <div class="hud-grid"></div>
+
+  <nav>
+    <a class="brand" href="#top">
+      <div class="brand-emblem"></div>
+      <div class="brand-title">
+        <strong>A.E.R.O.L.I.N.K.</strong>
+        <span>Mark-01 // Release Hub</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#engines">Engines</a></li>
+      <li><a href="#downloads">Downloads</a></li>
+      <li><a href="#prototypes">Prototypes</a></li>
+      <li><a class="nav-btn" href="#downloads">Download</a></li>
+    </ul>
+  </nav>
+
+  <main class="container" id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <div class="owner-chip">
+          <span class="pulse-dot"></span>
+          Created by Aseef · Powered by HOQUESTATION
+        </div>
+        <h1>
+          Command Your PC.<br />
+          <span class="grad">Without Touching It.</span>
+        </h1>
+        <p>
+          An offline-first desktop suite blending real-time hand-gesture control, local Wi-Fi file sharing,
+          voice typing, and expandable prototypes—crafted for speed, privacy, and everyday precision.
+        </p>
+        <div class="actions">
+          <a href="#downloads" class="btn btn-primary">Get AeroLink M01</a>
+          <a href="#prototypes" class="btn btn-gold">Explore Prototypes</a>
+          <a href="#engines" class="btn btn-glass">View Architecture</a>
+        </div>
+        <div class="hero-specs">
+          <span><strong>Privacy:</strong> 100% Local Data</span>
+          <span><strong>Transfer:</strong> Direct Wi-Fi</span>
+          <span><strong>Launch:</strong> Jan 1, 2027</span>
+        </div>
+      </div>
+
+      <!-- Interactive Core Orb -->
+      <div class="core-card">
+        <div class="orb-wrap" id="orbTrigger" title="Tap to cycle preview mode">
+          <div class="ring r1"></div>
+          <div class="ring r2"></div>
+          <div class="ring r3"></div>
+          <div class="orb-core">
+            <span id="orbLabel">M01</span>
+            <small id="orbSub">TAP TO CYCLE</small>
+          </div>
+        </div>
+        <div class="hud-stats">
+          <div class="stat-pill"><span>State</span><strong id="hudMode">READY</strong></div>
+          <div class="stat-pill"><span>Network</span><strong>LOCAL</strong></div>
+          <div class="stat-pill"><span>Status</span><strong style="color:var(--ok)">ONLINE</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Launch Countdown -->
+    <div class="countdown">
+      <div class="cd-label">
+        <strong>AeroLink Mark-01 Launch Countdown</strong>
+        <span>Global drop: January 1, 2027 · 12:00 AM IST</span>
+      </div>
+      <div class="cd-grid">
+        <div class="cd-box"><strong id="cdD">00</strong><span>Days</span></div>
+        <div class="cd-box"><strong id="cdH">00</strong><span>Hours</span></div>
+        <div class="cd-box"><strong id="cdM">00</strong><span>Mins</span></div>
+        <div class="cd-box"><strong id="cdS">00</strong><span>Secs</span></div>
+      </div>
+    </div>
+
+    <!-- Engines -->
+    <section id="engines">
+      <div class="sec-head">
+        <span class="kicker">Unified Suite</span>
+        <h2>Four Engines. One Command Surface.</h2>
+        <p>Every engine runs locally with isolated per-profile preferences and zero cloud tracking.</p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="ctrl">AeroControl</button>
+        <button class="tab-btn" data-tab="drop">AeroDrop</button>
+        <button class="tab-btn" data-tab="voice">VoiceType</button>
+        <button class="tab-btn" data-tab="dev">Custom & Prototypes</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-ctrl">
+        <div>
+          <h3>AeroControl — Touchless Hand Tracking</h3>
+          <p>Smooth webcam cursor navigation with adaptive filtering, edge reach, and intuitive pinch gestures.</p>
+          <ul class="feat-list">
+            <li>Open-palm activation with single-hand focus lock</li>
+            <li>Left & Right pinch clicks, Home, Back, and smooth 4-way scroll</li>
+            <li>Adjustable sensitivity, scroll speed, and Low-CPU mode per profile</li>
+          </ul>
+        </div>
+        <div class="spec-panel">
+          <div class="spec-row"><span>Tracking</span><strong>Single-Hand Lock</strong></div>
+          <div class="spec-row"><span>Smoothing</span><strong>Adaptive Filter</strong></div>
+          <div class="spec-row"><span>Profiles</span><strong>Per-Profile Saved</strong></div>
+          <div class="spec-row"><span>Privacy</span><strong>On-Device Only</strong></div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-drop">
+        <div>
+          <h3>AeroDrop — Instant Local Sharing</h3>
+          <p>Move screenshots and files directly between desktop and mobile over your local Wi-Fi network.</p>
+          <ul class="feat-list">
+            <li>Direct local-network pairing with zero cloud uploads</li>
+            <li>Configurable grab modes for screenshots or files</li>
+            <li>Built to pair seamlessly with the Android companion app</li>
+          </ul>
+        </div>
+        <div class="spec-panel">
+          <div class="spec-row"><span>Connection</span><strong>Local Wi-Fi</strong></div>
+          <div class="spec-row"><span>Companion</span><strong>Android App</strong></div>
+          <div class="spec-row"><span>Cloud Use</span><strong>None</strong></div>
+          <div class="spec-row"><span>Modes</span><strong>Shot / Files</strong></div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-voice">
+        <div>
+          <h3>VoiceType — Live Speech Dictation</h3>
+          <p>Turn spoken words into instant typing across any active window with optional Auto-Enter.</p>
+          <ul class="feat-list">
+            <li>Fast hands-free typing for search, notes, and messages</li>
+            <li>Per-profile Auto-Enter switch for quick submission</li>
+            <li>Live transcript readout inside the main workspace</li>
+          </ul>
+        </div>
+        <div class="spec-panel">
+          <div class="spec-row"><span>Mode</span><strong>Active Window</strong></div>
+          <div class="spec-row"><span>Auto-Enter</span><strong>Toggleable</strong></div>
+          <div class="spec-row"><span>Preview</span><strong>Live Transcript</strong></div>
+          <div class="spec-row"><span>Storage</span><strong>Local Only</strong></div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-dev">
+        <div>
+          <h3>Custom Gestures & Prototype Modules</h3>
+          <p>Personalize your workflow with custom gesture slots and drop-in community prototype modules.</p>
+          <ul class="feat-list">
+            <li>Independent settings across multiple local user profiles</li>
+            <li>Expandable prototype hub designed for quick .py drop-ins</li>
+            <li>Dedicated Developer Workspace for advanced tuning</li>
+          </ul>
+        </div>
+        <div class="spec-panel">
+          <div class="spec-row"><span>Profiles</span><strong>Multiple Local</strong></div>
+          <div class="spec-row"><span>Extensions</span><strong>.py Prototypes</strong></div>
+          <div class="spec-row"><span>Workspace</span><strong>Developer Mode</strong></div>
+          <div class="spec-row"><span>Updates</span><strong>Modular Hub</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Downloads -->
+    <section id="downloads">
+      <div class="sec-head">
+        <span class="kicker">Official Downloads</span>
+        <h2>Deploy AeroLink Mark-01</h2>
+        <p>Press any download button below. Links will activate automatically as soon as the final release files go live.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card gold">
+          <div>
+            <span class="card-tag">Windows Desktop Suite</span>
+            <h3>AeroLink M01 (.EXE)</h3>
+            <p>Full desktop experience with AeroControl, AeroDrop, VoiceType, Custom Slots, and Developer Mode for Windows.</p>
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="openDownload('exe')">Download AeroLink_M01.exe</button>
+        </div>
+
+        <div class="card">
+          <div>
+            <span class="card-tag">Android Companion App</span>
+            <h3>AEROLINK M.M01 (.APK)</h3>
+            <p>Companion mobile app for fast local Wi-Fi pairing, screenshot flings, and direct file transfers.</p>
+          </div>
+          <button class="btn btn-glass" style="width:100%" onclick="openDownload('apk')">Download AEROLINK_M.M01.apk</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VPL-Style Prototypes Hub -->
+    <section id="prototypes">
+      <div class="sec-head">
+        <span class="kicker">Prototype Library</span>
+        <h2>Download & Add Prototypes</h2>
+        <p>Just like VPL experiments—download ready-made prototype modules below and drop them into AeroLink M01.</p>
+      </div>
+      <div class="proto-grid" id="protoGrid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p class="owner-footer">Created by <strong>Aseef</strong> · Powered by <strong class="gold">HOQUESTATION</strong></p>
+      <p>A.E.R.O.L.I.N.K. Mark-01 © 2027 · Offline-First Touchless Desktop Suite</p>
+    </div>
+  </footer>
+
+  <!-- Coming Soon Modal -->
+  <div class="modal-backdrop" id="soonModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <span class="modal-badge">Coming Soon</span>
+      <h3 id="modalTitle">Release Preparing</h3>
+      <p id="modalMsg">This file will be available right here when AeroLink Mark-01 launches on January 1, 2027.</p>
+      <button class="btn btn-primary" style="width:100%" onclick="closeModal()">Got It</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    //  RELEASE & PROTOTYPE LINKS — Paste real URLs here whenever ready.
+    //  Leaving a url as "" automatically shows the futuristic "Coming Soon" popup.
+    // =========================================================================
+    const RELEASE_CONFIG = {
+      exeUrl: "",        // e.g. "https://github.com/YOUR_USER/AeroLink-M01/releases/download/v1.0/AeroLink_M01.exe"
+      apkUrl: "",        // e.g. "https://github.com/YOUR_USER/AeroLink-M01/releases/download/v1.0/AEROLINK_M.M01.apk"
+      createGuideUrl: "",// e.g. "create.html" (VPL-style guide for building custom prototypes)
+      launchISO: "2027-01-01T00:00:00+05:30"
+    };
+
+    const PROTOTYPES = [
+      {
+        name: "Slide Deck Control",
+        file: "slide_control.py",
+        desc: "Navigate presentation slides smoothly with left and right air swipes.",
+        url: ""
+      },
+      {
+        name: "Air Volume Dial",
+        file: "air_volume.py",
+        desc: "Pinch and move vertically to control system volume without touching the keyboard.",
+        url: ""
+      },
+      {
+        name: "Media Play / Pause",
+        file: "media_pulse.py",
+        desc: "Instant touchless play, pause, and skip control for video and music players.",
+        url: ""
+      },
+      {
+        name: "Zoom & Focus Lens",
+        file: "zoom_lens.py",
+        desc: "Smoothly zoom in and out during reading, design, or screen demos.",
+        url: ""
+      },
+      {
+        name: "Quick Tab Switcher",
+        file: "tab_cycle.py",
+        desc: "Cycle browser and app tabs effortlessly with a single-hand gesture.",
+        url: ""
+      }
+    ];
+
+    // Modal helpers
+    const modal = document.getElementById("soonModal");
+    function showSoon(title, msg) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalMsg").textContent = msg;
+      modal.classList.add("open");
+    }
+    function closeModal() {
+      modal.classList.remove("open");
+    }
+
+    function openDownload(type) {
+      if (type === "exe") {
+        if (RELEASE_CONFIG.exeUrl) return window.open(RELEASE_CONFIG.exeUrl, "_blank");
+        showSoon("AeroLink M01 (.EXE) — Coming Soon", "The Windows installer is being finalized for the January 1, 2027 launch. Check back soon.");
+      } else if (type === "apk") {
+        if (RELEASE_CONFIG.apkUrl) return window.open(RELEASE_CONFIG.apkUrl, "_blank");
+        showSoon("AEROLINK M.M01 (.APK) — Coming Soon", "The Android companion app will drop here alongside the desktop release.");
+      }
+    }
+
+    function openProto(index) {
+      const p = PROTOTYPES[index];
+      if (p.url) return window.open(p.url, "_blank");
+      showSoon(`${p.name} — Coming Soon`, `${p.file} is queued for release. Once uploaded, clicking here will download it directly.`);
+    }
+
+    function openCreateGuide() {
+      if (RELEASE_CONFIG.createGuideUrl) return window.open(RELEASE_CONFIG.createGuideUrl, "_blank");
+      showSoon("Prototype Builder — Coming Soon", "The custom prototype guide and template format will be linked here soon.");
+    }
+
+    // Render VPL-style Prototype Cards + "Create Your Own" Card
+    const protoGrid = document.getElementById("protoGrid");
+    PROTOTYPES.forEach((p, i) => {
+      const isLive = Boolean(p.url);
+      const card = document.createElement("div");
+      card.className = "proto-card";
+      card.innerHTML = `
+        <div>
+          <div class="proto-file">${p.file}</div>
+          <h4>${p.name}</h4>
+          <p>${p.desc}</p>
+        </div>
+        <div class="proto-footer">
+          <span class="status-chip ${isLive ? "live" : ""}">${isLive ? "Available" : "Soon"}</span>
+          <button class="btn btn-glass" style="padding:8px 14px;font-size:0.82rem" onclick="openProto(${i})">
+            ${isLive ? "Download .py" : "Coming Soon"}
+          </button>
+        </div>
+      `;
+      protoGrid.appendChild(card);
+    });
+
+    const createCard = document.createElement("div");
+    createCard.className = "proto-card create-card";
+    createCard.innerHTML = `
+      <div>
+        <div class="proto-file" style="color:var(--cyan)">BUILD YOUR OWN</div>
+        <h4>Create Custom Prototype</h4>
+        <p>Use the AeroLink prototype template to build and share your own gesture modules.</p>
+      </div>
+      <div class="proto-footer">
+        <span class="status-chip">Guide</span>
+        <button class="btn btn-gold" style="padding:8px 14px;font-size:0.82rem" onclick="openCreateGuide()">
+          Open Guide
+        </button>
+      </div>
+    `;
+    protoGrid.appendChild(createCard);
+
+    // Orb mode switcher
+    const modes = [
+      { l: "M01", s: "TAP TO CYCLE", h: "READY" },
+      { l: "HRC", s: "HAND CONTROL", h: "TRACKING" },
+      { l: "DROP", s: "LOCAL WIFI", h: "SHARING" },
+      { l: "VOX", s: "VOICE INPUT", h: "TYPING" }
+    ];
+    let mi = 0;
+    document.getElementById("orbTrigger").addEventListener("click", () => {
+      mi = (mi + 1) % modes.length;
+      document.getElementById("orbLabel").textContent = modes[mi].l;
+      document.getElementById("orbSub").textContent = modes[mi].s;
+      document.getElementById("hudMode").textContent = modes[mi].h;
+    });
+
+    // Countdown
+    const target = new Date(RELEASE_CONFIG.launchISO).getTime();
+    function tick() {
+      const diff = Math.max(0, target - Date.now());
+      document.getElementById("cdD").textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+      document.getElementById("cdH").textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, "0");
+      document.getElementById("cdM").textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+      document.getElementById("cdS").textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    // Engine Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Lightweight futuristic particle field
+    const canvas = document.getElementById("fxCanvas");
+    const ctx = canvas.getContext("2d");
+    let w, h, pts;
+    function initFx() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      const count = Math.min(58, Math.floor((w * h) / 22000));
+      pts = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.32,
+        vy: (Math.random() - 0.5) * 0.32,
+        r: Math.random() * 1.6 + 0.6
+      }));
+    }
+    function drawFx() {
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i];
+        a.x += a.vx; a.y += a.vy;
+        if (a.x < 0 || a.x > w) a.vx *= -1;
+        if (a.y < 0 || a.y > h) a.vy *= -1;
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0, 229, 255, 0.55)";
+        ctx.fill();
+        for (let j = i + 1; j < pts.length; j++) {
+          const b = pts[j];
+          const dx = a.x - b.x, dy = a.y - b.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 120) {
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = `rgba(0, 229, 255, ${(1 - d / 120) * 0.14})`;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(drawFx);
+    }
+    window.addEventListener("resize", initFx);
+    initFx();
+    drawFx();
+  </script>
+</body>
+</html>
