@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A.E.R.O.L.I.N.K. M01 — Next-Gen Touchless Desktop Suite</title>
+  <title>A.E.R.O.L.I.N.K. M01 — Touchless Desktop Suite</title>
   <style>
     :root {
       --bg-0: #01050c;
       --bg-1: #031020;
-      --glass: rgba(6, 22, 42, 0.56);
-      --glass-strong: rgba(4, 16, 32, 0.84);
+      --glass: rgba(6, 22, 42, 0.58);
+      --glass-strong: rgba(4, 16, 32, 0.86);
       --border: rgba(0, 212, 255, 0.24);
-      --border-hi: rgba(0, 212, 255, 0.62);
+      --border-hi: rgba(0, 212, 255, 0.65);
       --cyan: #00e5ff;
       --cyan-mid: #00a8c6;
       --cyan-glow: rgba(0, 229, 255, 0.28);
@@ -20,8 +20,8 @@
       --text: #eef8ff;
       --muted: #86aec9;
       --ok: #38e59d;
-      --radius: 20px;
-      --radius-sm: 13px;
+      --radius: 22px;
+      --radius-sm: 14px;
       --font: "Segoe UI", system-ui, -apple-system, sans-serif;
       --mono: "Cascadia Code", "Consolas", monospace;
     }
@@ -42,7 +42,18 @@
       line-height: 1.55;
     }
 
-    /* Animated particle canvas + subtle HUD grid */
+    /* Interactive cursor spotlight + particle canvas + HUD grid */
+    #cursorGlow {
+      position: fixed;
+      width: 480px;
+      height: 480px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(0, 229, 255, 0.11) 0%, transparent 65%);
+      transition: opacity 0.25s ease;
+    }
     #fxCanvas {
       position: fixed;
       inset: 0;
@@ -55,8 +66,8 @@
       z-index: 0;
       pointer-events: none;
       background-image:
-        linear-gradient(rgba(0, 229, 255, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 229, 255, 0.035) 1px, transparent 1px);
+        linear-gradient(rgba(0, 229, 255, 0.032) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.032) 1px, transparent 1px);
       background-size: 52px 52px;
       mask-image: radial-gradient(circle at center, black 35%, transparent 92%);
     }
@@ -64,7 +75,7 @@
     .container {
       position: relative;
       z-index: 1;
-      width: min(1180px, 92%);
+      width: min(1160px, 92%);
       margin: 0 auto;
     }
 
@@ -73,7 +84,7 @@
       position: sticky;
       top: 14px;
       z-index: 60;
-      width: min(1180px, 92%);
+      width: min(1160px, 92%);
       margin: 14px auto 0;
       padding: 12px 22px;
       display: flex;
@@ -83,7 +94,7 @@
       background: var(--glass-strong);
       border: 1px solid var(--border);
       backdrop-filter: blur(20px);
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.52);
     }
 
     .brand {
@@ -101,7 +112,6 @@
       display: grid;
       place-items: center;
       box-shadow: 0 0 18px var(--cyan-glow);
-      position: relative;
     }
     .brand-emblem::before {
       content: "";
@@ -150,7 +160,7 @@
 
     /* Hero */
     .hero {
-      padding: 66px 0 44px;
+      padding: 68px 0 46px;
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
       gap: 44px;
@@ -163,14 +173,13 @@
       gap: 10px;
       padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(0, 229, 255, 0.08);
-      border: 1px solid var(--border-hi);
+      background: rgba(56, 229, 157, 0.10);
+      border: 1px solid rgba(56, 229, 157, 0.45);
       font-size: 0.74rem;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: var(--cyan);
+      color: var(--ok);
       margin-bottom: 18px;
-      box-shadow: 0 0 24px rgba(0, 229, 255, 0.12);
     }
     .pulse-dot {
       width: 8px;
@@ -223,9 +232,10 @@
       text-decoration: none;
       cursor: pointer;
       border: 1px solid transparent;
-      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, background 0.2s;
     }
     .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
     .btn-primary {
       background: linear-gradient(135deg, var(--cyan), var(--cyan-mid));
       color: #01101a;
@@ -242,31 +252,37 @@
       border-color: var(--border);
       color: var(--text);
     }
+    .btn-glass:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 8px 24px rgba(0, 229, 255, 0.14);
+    }
 
     .hero-specs {
       display: flex;
       flex-wrap: wrap;
-      gap: 20px;
+      gap: 22px;
       font-size: 0.84rem;
       color: var(--muted);
     }
     .hero-specs strong { color: var(--text); }
 
-    /* Holographic Core Card */
+    /* Interactive Holographic Core Card */
     .core-card {
       position: relative;
-      padding: 30px;
+      padding: 32px;
       border-radius: 28px;
       background: var(--glass);
       border: 1px solid var(--border);
-      backdrop-filter: blur(20px);
+      backdrop-filter: blur(22px);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 20px;
+      gap: 22px;
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+      transition: transform 0.2s ease, border-color 0.25s ease;
       overflow: hidden;
     }
+    .core-card:hover { border-color: var(--border-hi); }
     .core-card::before {
       content: "";
       position: absolute;
@@ -325,9 +341,9 @@
       transition: transform 0.25s;
       user-select: none;
     }
-    .orb-wrap:hover .orb-core { transform: scale(1.06); }
+    .orb-wrap:hover .orb-core { transform: scale(1.07); }
     .orb-core small {
-      font-size: 0.62rem;
+      font-size: 0.60rem;
       letter-spacing: 0.16em;
       opacity: 0.85;
     }
@@ -358,51 +374,35 @@
       color: var(--cyan);
     }
 
-    /* Countdown Bar */
-    .countdown {
-      margin: 12px 0 60px;
+    /* Live Release Banner (replaces old countdown) */
+    .live-banner {
+      margin: 8px 0 56px;
       padding: 20px 26px;
       border-radius: var(--radius);
-      background: linear-gradient(95deg, rgba(0, 168, 198, 0.12), rgba(245, 185, 66, 0.09));
-      border: 1px solid var(--border);
+      background: linear-gradient(95deg, rgba(56, 229, 157, 0.11), rgba(0, 168, 198, 0.11));
+      border: 1px solid rgba(56, 229, 157, 0.35);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 18px;
+      gap: 16px;
     }
-    .cd-label strong {
-      display: block;
-      color: var(--gold);
+    .live-banner strong {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--ok);
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
     }
-    .cd-label span { color: var(--muted); font-size: 0.86rem; }
-    .cd-grid { display: flex; gap: 12px; }
-    .cd-box {
-      min-width: 68px;
-      padding: 8px 10px;
-      border-radius: 12px;
-      background: rgba(1, 10, 22, 0.84);
-      border: 1px solid var(--border);
-      text-align: center;
-    }
-    .cd-box strong {
-      display: block;
-      font-family: var(--mono);
-      font-size: 1.38rem;
-      color: var(--cyan);
-    }
-    .cd-box span {
-      font-size: 0.64rem;
-      letter-spacing: 0.12em;
+    .live-banner span {
       color: var(--muted);
-      text-transform: uppercase;
+      font-size: 0.9rem;
     }
 
     /* Sections */
-    section { padding: 44px 0; }
+    section { padding: 46px 0; }
     .sec-head { margin-bottom: 24px; }
     .kicker {
       font-size: 0.74rem;
@@ -426,6 +426,7 @@
       cursor: pointer;
       transition: all 0.2s;
     }
+    .tab-btn:hover { border-color: var(--cyan); color: var(--text); }
     .tab-btn.active {
       background: rgba(0, 229, 255, 0.15);
       border-color: var(--cyan);
@@ -442,8 +443,13 @@
       grid-template-columns: 1.25fr 0.75fr;
       gap: 24px;
       align-items: center;
+      animation: fadeIn 0.28s ease;
     }
     .tab-panel.active { display: grid; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .feat-list { list-style: none; margin-top: 14px; display: grid; gap: 9px; }
     .feat-list li {
       color: var(--muted);
@@ -480,7 +486,7 @@
     /* Downloads */
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
     .card {
-      padding: 28px;
+      padding: 30px;
       border-radius: var(--radius);
       background: var(--glass);
       border: 1px solid var(--border);
@@ -488,11 +494,16 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 18px;
+      gap: 20px;
+      transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     }
     .card.gold {
       border-color: var(--gold);
-      background: linear-gradient(155deg, rgba(245, 185, 66, 0.09), rgba(6, 22, 42, 0.75));
+      background: linear-gradient(155deg, rgba(245, 185, 66, 0.09), rgba(6, 22, 42, 0.78));
     }
     .card-tag {
       font-size: 0.72rem;
@@ -502,57 +513,47 @@
       color: var(--cyan);
     }
     .card.gold .card-tag { color: var(--gold); }
-    .card h3 { font-size: 1.38rem; margin: 6px 0; }
+    .card h3 { font-size: 1.4rem; margin: 6px 0; }
     .card p { color: var(--muted); font-size: 0.93rem; }
 
-    /* VPL-Style Prototypes Grid */
-    .proto-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-    .proto-card {
-      padding: 22px;
-      border-radius: var(--radius-sm);
-      background: var(--glass);
-      border: 1px solid var(--border);
+    /* Featured Single Prototype Card */
+    .proto-feature {
+      padding: 30px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.08), rgba(6, 22, 42, 0.76));
+      border: 1px solid var(--gold);
+      backdrop-filter: blur(18px);
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
-    }
-    .proto-card:hover {
-      transform: translateY(-3px);
-      border-color: var(--cyan);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
-    }
-    .proto-card.create-card {
-      border: 1px dashed var(--gold);
-      background: linear-gradient(155deg, rgba(245, 185, 66, 0.08), rgba(6, 22, 42, 0.65));
+      gap: 24px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
     }
     .proto-file {
       font-family: var(--mono);
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       color: var(--gold);
+      letter-spacing: 0.06em;
     }
-    .proto-card h4 { font-size: 1.08rem; margin: 4px 0; }
-    .proto-card p { font-size: 0.87rem; color: var(--muted); }
-    .proto-footer {
+    .proto-feature h3 { font-size: 1.45rem; margin: 6px 0 8px; }
+    .proto-feature p { color: var(--muted); max-width: 580px; font-size: 0.95rem; }
+    .proto-actions {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      gap: 14px;
+      flex-wrap: wrap;
     }
     .status-chip {
-      font-size: 0.68rem;
-      letter-spacing: 0.1em;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      padding: 4px 9px;
+      padding: 6px 12px;
       border-radius: 999px;
       background: rgba(245, 185, 66, 0.12);
-      border: 1px solid rgba(245, 185, 66, 0.45);
+      border: 1px solid rgba(245, 185, 66, 0.5);
       color: var(--gold);
+      font-weight: 700;
     }
     .status-chip.live {
       background: rgba(56, 229, 157, 0.12);
@@ -560,7 +561,40 @@
       color: var(--ok);
     }
 
-    /* Futuristic Coming Soon Modal */
+    /* Support Box */
+    .support-bar {
+      margin-top: 24px;
+      padding: 20px 24px;
+      border-radius: var(--radius-sm);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .support-email {
+      font-family: var(--mono);
+      color: var(--cyan);
+      font-size: 0.95rem;
+      text-decoration: none;
+    }
+    .support-email:hover { text-decoration: underline; }
+    .copy-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid var(--border-hi);
+      color: var(--cyan);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .copy-btn:hover { background: rgba(0, 229, 255, 0.22); }
+
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -600,13 +634,13 @@
     footer {
       margin-top: 64px;
       border-top: 1px solid var(--border);
-      padding: 36px 0 44px;
+      padding: 40px 0 48px;
       text-align: center;
       color: var(--muted);
       font-size: 0.88rem;
     }
     .owner-footer {
-      font-size: 1.02rem;
+      font-size: 1.04rem;
       color: var(--text);
       margin-bottom: 6px;
       letter-spacing: 0.04em;
@@ -615,12 +649,14 @@
     .owner-footer .gold { color: var(--gold); }
 
     @media (max-width: 920px) {
-      .hero, .tab-panel.active, .grid-2, .proto-grid { grid-template-columns: 1fr; }
+      .hero, .tab-panel.active, .grid-2 { grid-template-columns: 1fr; }
       .nav-links { display: none; }
+      #cursorGlow { display: none; }
     }
   </style>
 </head>
 <body>
+  <div id="cursorGlow"></div>
   <canvas id="fxCanvas"></canvas>
   <div class="hud-grid"></div>
 
@@ -629,13 +665,14 @@
       <div class="brand-emblem"></div>
       <div class="brand-title">
         <strong>A.E.R.O.L.I.N.K.</strong>
-        <span>Mark-01 // Release Hub</span>
+        <span>Mark-01 // v1.0.0</span>
       </div>
     </a>
     <ul class="nav-links">
       <li><a href="#engines">Engines</a></li>
       <li><a href="#downloads">Downloads</a></li>
-      <li><a href="#prototypes">Prototypes</a></li>
+      <li><a href="#prototypes">Prototype</a></li>
+      <li><a href="#support">Support</a></li>
       <li><a class="nav-btn" href="#downloads">Download</a></li>
     </ul>
   </nav>
@@ -646,7 +683,7 @@
       <div>
         <div class="owner-chip">
           <span class="pulse-dot"></span>
-          Created by Aseef · Powered by HOQUESTATION
+          v1.0.0 Live Now · Created by Aseef
         </div>
         <h1>
           Command Your PC.<br />
@@ -654,23 +691,23 @@
         </h1>
         <p>
           An offline-first desktop suite blending real-time hand-gesture control, local Wi-Fi file sharing,
-          voice typing, and expandable prototypes—crafted for speed, privacy, and everyday precision.
+          and voice typing—crafted for speed, privacy, and everyday precision.
         </p>
         <div class="actions">
-          <a href="#downloads" class="btn btn-primary">Get AeroLink M01</a>
-          <a href="#prototypes" class="btn btn-gold">Explore Prototypes</a>
-          <a href="#engines" class="btn btn-glass">View Architecture</a>
+          <a href="#downloads" class="btn btn-primary">Download Now</a>
+          <a href="#prototypes" class="btn btn-gold">Featured Prototype</a>
+          <a href="#engines" class="btn btn-glass">Explore Engines</a>
         </div>
         <div class="hero-specs">
-          <span><strong>Privacy:</strong> 100% Local Data</span>
+          <span><strong>Privacy:</strong> Local-Only Data</span>
           <span><strong>Transfer:</strong> Direct Wi-Fi</span>
-          <span><strong>Launch:</strong> Jan 1, 2027</span>
+          <span><strong>Powered by:</strong> HOQUESTATION</span>
         </div>
       </div>
 
       <!-- Interactive Core Orb -->
-      <div class="core-card">
-        <div class="orb-wrap" id="orbTrigger" title="Tap to cycle preview mode">
+      <div class="core-card" id="tiltCard">
+        <div class="orb-wrap" id="orbTrigger" title="Tap to cycle engine preview">
           <div class="ring r1"></div>
           <div class="ring r2"></div>
           <div class="ring r3"></div>
@@ -680,40 +717,34 @@
           </div>
         </div>
         <div class="hud-stats">
-          <div class="stat-pill"><span>State</span><strong id="hudMode">READY</strong></div>
+          <div class="stat-pill"><span>Mode</span><strong id="hudMode">READY</strong></div>
           <div class="stat-pill"><span>Network</span><strong>LOCAL</strong></div>
-          <div class="stat-pill"><span>Status</span><strong style="color:var(--ok)">ONLINE</strong></div>
+          <div class="stat-pill"><span>Release</span><strong style="color:var(--ok)">v1.0.0</strong></div>
         </div>
       </div>
     </section>
 
-    <!-- Launch Countdown -->
-    <div class="countdown">
-      <div class="cd-label">
-        <strong>AeroLink Mark-01 Launch Countdown</strong>
-        <span>Global drop: January 1, 2027 · 12:00 AM IST</span>
+    <!-- Live Status Bar -->
+    <div class="live-banner">
+      <div>
+        <strong><span class="pulse-dot"></span> AeroLink Mark-01 Public Release is Live</strong>
+        <span>Standalone Windows Desktop (.exe) and Android Companion (.apk) are ready to download.</span>
       </div>
-      <div class="cd-grid">
-        <div class="cd-box"><strong id="cdD">00</strong><span>Days</span></div>
-        <div class="cd-box"><strong id="cdH">00</strong><span>Hours</span></div>
-        <div class="cd-box"><strong id="cdM">00</strong><span>Mins</span></div>
-        <div class="cd-box"><strong id="cdS">00</strong><span>Secs</span></div>
-      </div>
+      <a href="#downloads" class="btn btn-primary" style="padding:10px 20px;font-size:0.86rem;">Get v1.0.0</a>
     </div>
 
     <!-- Engines -->
     <section id="engines">
       <div class="sec-head">
         <span class="kicker">Unified Suite</span>
-        <h2>Four Engines. One Command Surface.</h2>
-        <p>Every engine runs locally with isolated per-profile preferences and zero cloud tracking.</p>
+        <h2>Core Engines. One Command Surface.</h2>
+        <p>Click any module below to inspect how AeroLink M01 works locally with no cloud tracking.</p>
       </div>
 
       <div class="tabs">
         <button class="tab-btn active" data-tab="ctrl">AeroControl</button>
         <button class="tab-btn" data-tab="drop">AeroDrop</button>
         <button class="tab-btn" data-tab="voice">VoiceType</button>
-        <button class="tab-btn" data-tab="dev">Custom & Prototypes</button>
       </div>
 
       <div class="tab-panel active" id="tab-ctrl">
@@ -739,7 +770,7 @@
           <h3>AeroDrop — Instant Local Sharing</h3>
           <p>Move screenshots and files directly between desktop and mobile over your local Wi-Fi network.</p>
           <ul class="feat-list">
-            <li>Direct local-network pairing with zero cloud uploads</li>
+            <li>Direct local-network pairing with no cloud uploads</li>
             <li>Configurable grab modes for screenshots or files</li>
             <li>Built to pair seamlessly with the Android companion app</li>
           </ul>
@@ -769,127 +800,105 @@
           <div class="spec-row"><span>Storage</span><strong>Local Only</strong></div>
         </div>
       </div>
-
-      <div class="tab-panel" id="tab-dev">
-        <div>
-          <h3>Custom Gestures & Prototype Modules</h3>
-          <p>Personalize your workflow with custom gesture slots and drop-in community prototype modules.</p>
-          <ul class="feat-list">
-            <li>Independent settings across multiple local user profiles</li>
-            <li>Expandable prototype hub designed for quick .py drop-ins</li>
-            <li>Dedicated Developer Workspace for advanced tuning</li>
-          </ul>
-        </div>
-        <div class="spec-panel">
-          <div class="spec-row"><span>Profiles</span><strong>Multiple Local</strong></div>
-          <div class="spec-row"><span>Extensions</span><strong>.py Prototypes</strong></div>
-          <div class="spec-row"><span>Workspace</span><strong>Developer Mode</strong></div>
-          <div class="spec-row"><span>Updates</span><strong>Modular Hub</strong></div>
-        </div>
-      </div>
     </section>
 
     <!-- Downloads -->
     <section id="downloads">
       <div class="sec-head">
         <span class="kicker">Official Downloads</span>
-        <h2>Deploy AeroLink Mark-01</h2>
-        <p>Press any download button below. Links will activate automatically as soon as the final release files go live.</p>
+        <h2>Download AeroLink Mark-01</h2>
+        <p>Standalone desktop and mobile releases—no Python setup required on Windows.</p>
       </div>
 
       <div class="grid-2">
         <div class="card gold">
           <div>
-            <span class="card-tag">Windows Desktop Suite</span>
+            <span class="card-tag">Windows Desktop Suite · v1.0.0</span>
             <h3>AeroLink M01 (.EXE)</h3>
-            <p>Full desktop experience with AeroControl, AeroDrop, VoiceType, Custom Slots, and Developer Mode for Windows.</p>
+            <p>Full desktop experience with AeroControl, AeroDrop, VoiceType, and built-in prototype support for Windows 10/11.</p>
           </div>
           <button class="btn btn-primary" style="width:100%" onclick="openDownload('exe')">Download AeroLink_M01.exe</button>
         </div>
 
         <div class="card">
           <div>
-            <span class="card-tag">Android Companion App</span>
+            <span class="card-tag">Android Companion App · v1.0.0</span>
             <h3>AEROLINK M.M01 (.APK)</h3>
-            <p>Companion mobile app for fast local Wi-Fi pairing, screenshot flings, and direct file transfers.</p>
+            <p>Companion mobile app for fast local Wi-Fi pairing, gesture triggers, and direct file transfers.</p>
           </div>
-          <button class="btn btn-glass" style="width:100%" onclick="openDownload('apk')">Download AEROLINK_M.M01.apk</button>
+          <button class="btn btn-glass" style="width:100%" onclick="openDownload('apk')">Download app-debug.apk</button>
         </div>
       </div>
     </section>
 
-    <!-- VPL-Style Prototypes Hub -->
+    <!-- Single Featured Prototype -->
     <section id="prototypes">
       <div class="sec-head">
-        <span class="kicker">Prototype Library</span>
-        <h2>Download & Add Prototypes</h2>
-        <p>Just like VPL experiments—download ready-made prototype modules below and drop them into AeroLink M01.</p>
+        <span class="kicker">Featured Prototype</span>
+        <h2>Official Prototype Module</h2>
+        <p>Validated module built for AeroLink M01—ready to download once uploaded.</p>
       </div>
-      <div class="proto-grid" id="protoGrid"></div>
+      <div id="protoContainer"></div>
     </section>
   </main>
 
-  <footer>
+  <footer id="support">
     <div class="container">
       <p class="owner-footer">Created by <strong>Aseef</strong> · Powered by <strong class="gold">HOQUESTATION</strong></p>
       <p>A.E.R.O.L.I.N.K. Mark-01 © 2027 · Offline-First Touchless Desktop Suite</p>
+
+      <div class="support-bar">
+        <span>Help & Support:</span>
+        <a class="support-email" href="mailto:aero.innovationlab@gmail.com">aero.innovationlab@gmail.com</a>
+        <button class="copy-btn" id="copyEmailBtn">Copy Email</button>
+      </div>
     </div>
   </footer>
 
-  <!-- Coming Soon Modal -->
+  <!-- Modal for Unuploaded Prototype -->
   <div class="modal-backdrop" id="soonModal" onclick="if(event.target===this) closeModal()">
     <div class="modal-box">
-      <span class="modal-badge">Coming Soon</span>
-      <h3 id="modalTitle">Release Preparing</h3>
-      <p id="modalMsg">This file will be available right here when AeroLink Mark-01 launches on January 1, 2027.</p>
+      <span class="modal-badge">Upload Pending</span>
+      <h3 id="modalTitle">Coming Soon</h3>
+      <p id="modalMsg">This file will be available right here as soon as it is uploaded.</p>
       <button class="btn btn-primary" style="width:100%" onclick="closeModal()">Got It</button>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    //  RELEASE & PROTOTYPE LINKS — Paste real URLs here whenever ready.
-    //  Leaving a url as "" automatically shows the futuristic "Coming Soon" popup.
+    //  RELEASE & PROTOTYPE LINKS
     // =========================================================================
     const RELEASE_CONFIG = {
-      exeUrl: "",        // e.g. "https://github.com/YOUR_USER/AeroLink-M01/releases/download/v1.0/AeroLink_M01.exe"
-      apkUrl: "",        // e.g. "https://github.com/YOUR_USER/AeroLink-M01/releases/download/v1.0/AEROLINK_M.M01.apk"
-      createGuideUrl: "",// e.g. "create.html" (VPL-style guide for building custom prototypes)
-      launchISO: "2027-01-01T00:00:00+05:30"
+      exeUrl: "https://github.com/hoquestation/AeroLink-M01/releases/download/v1.0.0-win/AeroLink_M01.exe",
+      apkUrl: "https://github.com/hoquestation/AeroLink-M01/releases/download/v1.0.0-android/app-debug.apk"
     };
 
-    const PROTOTYPES = [
-      {
-        name: "Slide Deck Control",
-        file: "slide_control.py",
-        desc: "Navigate presentation slides smoothly with left and right air swipes.",
-        url: ""
-      },
-      {
-        name: "Air Volume Dial",
-        file: "air_volume.py",
-        desc: "Pinch and move vertically to control system volume without touching the keyboard.",
-        url: ""
-      },
-      {
-        name: "Media Play / Pause",
-        file: "media_pulse.py",
-        desc: "Instant touchless play, pause, and skip control for video and music players.",
-        url: ""
-      },
-      {
-        name: "Zoom & Focus Lens",
-        file: "zoom_lens.py",
-        desc: "Smoothly zoom in and out during reading, design, or screen demos.",
-        url: ""
-      },
-      {
-        name: "Quick Tab Switcher",
-        file: "tab_cycle.py",
-        desc: "Cycle browser and app tabs effortlessly with a single-hand gesture.",
-        url: ""
-      }
-    ];
+    const PROTOTYPE = {
+      name: "New Year 2027 — Fullscreen Ultra",
+      file: "new_year_2027.py",
+      desc: "Official AeroLink M01 launch celebration prototype running in fullscreen ultra mode.",
+      url: "" // Paste the uploaded file URL here when ready
+    };
+
+    // Render featured prototype card
+    const protoContainer = document.getElementById("protoContainer");
+    const isProtoLive = Boolean(PROTOTYPE.url);
+    protoContainer.innerHTML = `
+      <div class="proto-feature">
+        <div>
+          <div class="proto-file">${PROTOTYPE.file}</div>
+          <h3>${PROTOTYPE.name}</h3>
+          <p>${PROTOTYPE.desc}</p>
+        </div>
+        <div class="proto-actions">
+          <span class="status-chip ${isProtoLive ? "live" : ""}">${isProtoLive ? "Available" : "Uploading Soon"}</span>
+          <button class="btn btn-gold" onclick="openProto()">
+            ${isProtoLive ? "Download .py" : "Coming Soon"}
+          </button>
+        </div>
+      </div>
+    `;
 
     // Modal helpers
     const modal = document.getElementById("soonModal");
@@ -898,71 +907,34 @@
       document.getElementById("modalMsg").textContent = msg;
       modal.classList.add("open");
     }
-    function closeModal() {
-      modal.classList.remove("open");
-    }
+    function closeModal() { modal.classList.remove("open"); }
 
     function openDownload(type) {
-      if (type === "exe") {
-        if (RELEASE_CONFIG.exeUrl) return window.open(RELEASE_CONFIG.exeUrl, "_blank");
-        showSoon("AeroLink M01 (.EXE) — Coming Soon", "The Windows installer is being finalized for the January 1, 2027 launch. Check back soon.");
-      } else if (type === "apk") {
-        if (RELEASE_CONFIG.apkUrl) return window.open(RELEASE_CONFIG.apkUrl, "_blank");
-        showSoon("AEROLINK M.M01 (.APK) — Coming Soon", "The Android companion app will drop here alongside the desktop release.");
-      }
+      if (type === "exe") return window.open(RELEASE_CONFIG.exeUrl, "_blank");
+      if (type === "apk") return window.open(RELEASE_CONFIG.apkUrl, "_blank");
     }
 
-    function openProto(index) {
-      const p = PROTOTYPES[index];
-      if (p.url) return window.open(p.url, "_blank");
-      showSoon(`${p.name} — Coming Soon`, `${p.file} is queued for release. Once uploaded, clicking here will download it directly.`);
+    function openProto() {
+      if (PROTOTYPE.url) return window.open(PROTOTYPE.url, "_blank");
+      showSoon(`${PROTOTYPE.name}`, `${PROTOTYPE.file} is queued for upload. Once added, clicking here will download it directly.`);
     }
 
-    function openCreateGuide() {
-      if (RELEASE_CONFIG.createGuideUrl) return window.open(RELEASE_CONFIG.createGuideUrl, "_blank");
-      showSoon("Prototype Builder — Coming Soon", "The custom prototype guide and template format will be linked here soon.");
-    }
-
-    // Render VPL-style Prototype Cards + "Create Your Own" Card
-    const protoGrid = document.getElementById("protoGrid");
-    PROTOTYPES.forEach((p, i) => {
-      const isLive = Boolean(p.url);
-      const card = document.createElement("div");
-      card.className = "proto-card";
-      card.innerHTML = `
-        <div>
-          <div class="proto-file">${p.file}</div>
-          <h4>${p.name}</h4>
-          <p>${p.desc}</p>
-        </div>
-        <div class="proto-footer">
-          <span class="status-chip ${isLive ? "live" : ""}">${isLive ? "Available" : "Soon"}</span>
-          <button class="btn btn-glass" style="padding:8px 14px;font-size:0.82rem" onclick="openProto(${i})">
-            ${isLive ? "Download .py" : "Coming Soon"}
-          </button>
-        </div>
-      `;
-      protoGrid.appendChild(card);
+    // Copy support email button
+    document.getElementById("copyEmailBtn").addEventListener("click", (e) => {
+      navigator.clipboard.writeText("aero.innovationlab@gmail.com").then(() => {
+        const btn = e.target;
+        btn.textContent = "Copied!";
+        btn.style.color = "var(--ok)";
+        btn.style.borderColor = "var(--ok)";
+        setTimeout(() => {
+          btn.textContent = "Copy Email";
+          btn.style.color = "";
+          btn.style.borderColor = "";
+        }, 1800);
+      });
     });
 
-    const createCard = document.createElement("div");
-    createCard.className = "proto-card create-card";
-    createCard.innerHTML = `
-      <div>
-        <div class="proto-file" style="color:var(--cyan)">BUILD YOUR OWN</div>
-        <h4>Create Custom Prototype</h4>
-        <p>Use the AeroLink prototype template to build and share your own gesture modules.</p>
-      </div>
-      <div class="proto-footer">
-        <span class="status-chip">Guide</span>
-        <button class="btn btn-gold" style="padding:8px 14px;font-size:0.82rem" onclick="openCreateGuide()">
-          Open Guide
-        </button>
-      </div>
-    `;
-    protoGrid.appendChild(createCard);
-
-    // Orb mode switcher
+    // Orb mode switcher (also switches engine tab if clicked multiple times)
     const modes = [
       { l: "M01", s: "TAP TO CYCLE", h: "READY" },
       { l: "HRC", s: "HAND CONTROL", h: "TRACKING" },
@@ -977,17 +949,24 @@
       document.getElementById("hudMode").textContent = modes[mi].h;
     });
 
-    // Countdown
-    const target = new Date(RELEASE_CONFIG.launchISO).getTime();
-    function tick() {
-      const diff = Math.max(0, target - Date.now());
-      document.getElementById("cdD").textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
-      document.getElementById("cdH").textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, "0");
-      document.getElementById("cdM").textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
-      document.getElementById("cdS").textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
-    }
-    tick();
-    setInterval(tick, 1000);
+    // Subtle 3D tilt on hero core card
+    const tiltCard = document.getElementById("tiltCard");
+    tiltCard.addEventListener("mousemove", (e) => {
+      const r = tiltCard.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      tiltCard.style.transform = `perspective(900px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
+    });
+    tiltCard.addEventListener("mouseleave", () => {
+      tiltCard.style.transform = "perspective(900px) rotateY(0deg) rotateX(0deg)";
+    });
+
+    // Cursor spotlight glow
+    const glow = document.getElementById("cursorGlow");
+    window.addEventListener("mousemove", (e) => {
+      glow.style.left = e.clientX + "px";
+      glow.style.top = e.clientY + "px";
+    });
 
     // Engine Tabs
     document.querySelectorAll(".tab-btn").forEach(btn => {
