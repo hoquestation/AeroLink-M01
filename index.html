@@ -878,7 +878,7 @@
       name: "New Year 2027 — Fullscreen Ultra",
       file: "new_year_2027.py",
       desc: "Official AeroLink M01 launch celebration prototype running in fullscreen ultra mode.",
-      url: "" // Paste the uploaded file URL here when ready
+      url: "https://raw.githubusercontent.com/hoquestation/AeroLink-M01/main/prototypes/new_year_2027.py"
     };
 
     // Render featured prototype card
@@ -914,9 +914,23 @@
       if (type === "apk") return window.open(RELEASE_CONFIG.apkUrl, "_blank");
     }
 
-    function openProto() {
-      if (PROTOTYPE.url) return window.open(PROTOTYPE.url, "_blank");
-      showSoon(`${PROTOTYPE.name}`, `${PROTOTYPE.file} is queued for upload. Once added, clicking here will download it directly.`);
+    async function openProto() {
+      if (!PROTOTYPE.url) {
+        return showSoon(`${PROTOTYPE.name}`, `${PROTOTYPE.file} is queued for upload. Once added, clicking here will download it directly.`);
+      }
+      try {
+        const res = await fetch(PROTOTYPE.url);
+        const blob = await res.blob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = PROTOTYPE.file;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(a.href);
+      } catch (err) {
+        window.open(PROTOTYPE.url, "_blank");
+      }
     }
 
     // Copy support email button
